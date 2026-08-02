@@ -1,21 +1,56 @@
 # eter
 
-A tiny cross-platform menu-bar internet radio player, built with Python and
-PySide6 (Qt 6). Ships with curated starter packs, shows the current song, and
-lets you add your own stations.
+A cross-platform menu bar internet radio player.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/gdarko/eter)](https://github.com/gdarko/eter/releases/latest)
+![Platforms: macOS, Windows, Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-informational)
+
+eter lives in your menu bar (macOS) or system tray (Windows, Linux) and plays
+internet radio. It ships with curated station packs, shows the current song with
+an audio-reactive waveform, and lets you add your own stations. Built with Python
+and Qt 6.
+
+## Download
+
+Grab the latest release for your platform from
+[GitHub Releases](https://github.com/gdarko/eter/releases/latest).
+
+| Platform | Format |
+|----------|--------|
+| macOS    | `.dmg` |
+| Windows  | Installer (`.exe`) or portable `.zip` |
+| Linux    | `.deb`, `.rpm`, or `.tar.gz` |
+
+> Builds are not code-signed. On macOS, right-click the app and choose **Open**
+> the first time. On Windows, click **More info** then **Run anyway** if
+> SmartScreen appears.
 
 ## Features
 
-- Lives in the macOS menu bar, Windows tray, or Linux system tray.
-- Lives in the menu bar / system tray on macOS, Windows, and Linux.
-- Organize stations into your own editable packs, managed in Settings.
-- Polished now-playing dropdown with an audio-reactive waveform.
-- Shows the current song, with optional notifications.
-- Plays MP3 and AAC internet radio.
-- Auto-reconnect, sleep timer, and resume on launch.
-- Built-in update check. Light and dark aware.
+- Plays MP3 and AAC internet radio streams
+- Handles `.pls`, `.m3u`, and `.m3u8` playlists
+- Audio-reactive waveform visualization
+- Volume control with song-change notifications
+- Auto-reconnect with exponential backoff
+
+- Ships with curated station packs (Macedonian, ex-Yugoslav, World)
+- Station packs update from GitHub without a new app release
+- Create, edit, and organize your own stations and packs (with full undo/redo)
+- Favorites overlay: star stations from any pack
+
+- Menu bar on macOS (no Dock icon), system tray on Windows and Linux
+- Falls back to a desktop window when no tray is available
+- Now-playing metadata from multiple sources (stream metadata, ICY headers, web scraping)
+- Sleep timer (15 minutes to 2 hours)
+- Resume on launch (remembers your last station)
+- Launch at login
+- Built-in update checker
+- Light and dark theme (follows your OS)
 
 ## Run from source
+
+Requires Python 3.9+ and PySide6 6.8+.
 
 ```bash
 python3 -m venv .venv
@@ -24,61 +59,21 @@ pip install -e ".[dev]"
 python -m eter
 ```
 
-Click the tray icon, pick a station, and it plays. Use Settings to manage
-stations and preferences.
+> **Linux note:** On stock GNOME, the system tray requires the
+> [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/).
+> Without it, eter runs in windowed mode.
 
-## Configuration
-
-The catalog lives in an editable JSON file (normally managed in Settings):
-
-| OS      | Path |
-|---------|------|
-| macOS   | `~/Library/Preferences/eter/catalog.json` |
-| Linux   | `~/.config/eter/catalog.json` |
-| Windows | `%APPDATA%\eter\catalog.json` |
-
-It is pack-centric: `{ "version": 4, "favorites": [urls], "packs": [ { "id",
-"name", "visible", "source_id", "source_version", "stations": [ { "name", "url",
-"group", "now_playing?" } ] } ] }`. Favourites are an overlay of station URLs, so
-starring a curated station is not a content edit. A pack with a `source_id` is a
-curated (read-only) pack; user packs have none. The bundled seed packs live in
-`eter/resources/presets/*.json`.
-
-## Updating packs
-
-Curated packs are read-only mirrors of `eter/resources/presets/` (bundled with the
-app and served raw from GitHub `main`). To publish a fix or a whole new pack between
-releases: edit or add the pack JSON, bump its `version` there and in `index.json`,
-and push to `main`. Apps pick it up in Settings via a per-pack **Update** (which
-replaces the pack) and an **Available packs** list, without a new release. To
-customize a curated pack, **Clone** it into your own editable pack; favourites
-(an overlay) and visibility are kept across updates. `ETER_PACKS_URL` overrides the
-source.
-
-## Design
-
-Clean layers (domain / persistence / app / UI). The catalog is a small tree
-(`catalog.py`); persistence and undo snapshots are in `catalog_repository.py`;
-editor edits are commands with undo/redo (`commands.py`); the tray menu is
-assembled by `menu_builder.py`; playback is a thin facade over Qt Multimedia
-(`player.py`); "now playing" is resolved from interchangeable sources
-(`metadata_sources.py`). Each module notes the pattern it uses in a short
-docstring line.
-
-## Build and release
+## Build
 
 ```bash
-pyinstaller eter.spec        # dist/eter.app (mac), dist/eter/ (win, linux)
+pyinstaller eter.spec
 ```
 
-The spec bundles the Qt FFmpeg audio plugin and excludes unused Qt modules,
-keeping the macOS app around 120 MB (about 50 MB compressed). Push a `v*` tag to
-run `.github/workflows/release.yml`, which builds and publishes a macOS `.dmg`, a
-Windows installer (`eter-Setup.exe`) plus portable `.zip`, and Linux `.tar.gz` /
-`.deb` / `.rpm` to a GitHub Release. Builds are unsigned for now.
+Produces `dist/eter.app` on macOS and `dist/eter/` on Windows and Linux. The
+spec bundles the Qt FFmpeg audio plugin and excludes unused Qt modules.
 
-Set `ETER_GITHUB_REPO` (default `gdarko/eter` in `eter/updater.py`) to your repo
-for the update checker. On stock GNOME the tray needs the AppIndicator extension.
+Pushing a `v*` tag triggers `.github/workflows/release.yml`, which builds and
+publishes all platform packages to a GitHub Release.
 
 ## Tests
 
@@ -88,4 +83,4 @@ QT_QPA_PLATFORM=offscreen pytest
 
 ## License
 
-MIT
+[MIT](LICENSE)
