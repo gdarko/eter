@@ -149,6 +149,7 @@ class NowPlayingHeader(QWidget):
         super().__init__(parent)
         self._pal = palette
         self.setObjectName("npHeader")
+        self._glass = False
         self.setFixedWidth(width)
         self._state = "stopped"
         self._station = ""
@@ -243,6 +244,12 @@ class NowPlayingHeader(QWidget):
     def push_level(self, v: float) -> None:
         self.wave.push_level(v)
 
+    def set_glass_enabled(self, enabled: bool) -> None:
+        if self._glass != enabled:
+            self._glass = enabled
+            self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, enabled)
+            self.setStyleSheet(self._qss(self._pal))
+
     def apply_palette(self, p: Palette) -> None:
         self._pal = p
         self.wave.set_palette(p)
@@ -308,8 +315,12 @@ class NowPlayingHeader(QWidget):
             )
 
     def _qss(self, p: Palette) -> str:
+        surface = p.surface
+        if self._glass:
+            c = QColor(surface)
+            surface = f"rgba({c.red()}, {c.green()}, {c.blue()}, 102)"
         return f"""
-        #npHeader {{ background: {p.surface}; border-radius: 12px; }}
+        #npHeader {{ background: {surface}; border-radius: 12px; }}
         #npName {{ color: {p.text}; font-size: 14px; font-weight: 700; }}
         #npSong {{ color: {p.text2}; font-size: 12px; }}
         #npPlay {{ background: {p.accent}; border: none; border-radius: 19px; }}

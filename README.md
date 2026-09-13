@@ -47,6 +47,7 @@ Grab the latest release for your platform from
 - Launch at login
 - Built-in update checker
 - Light and dark theme (follows your OS)
+- Native frosted-glass popup menus on macOS (solid backgrounds with Reduce Transparency)
 
 ## Run from source
 

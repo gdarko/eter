@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 
 from . import config, display_version, icons, theme
 from .menu_builder import TrayMenuBuilder
+from .menu_effects import MenuEffects
 from .player_panel import PlayerPanel
 from .tray_menu import make_tray_menu
 
@@ -119,6 +120,7 @@ class TrayPresenter(Presenter):
         self.header_action = QWidgetAction(app)
         self.header_action.setDefaultWidget(app.header)
         app.header_action = self.header_action
+        self._menu_effects = MenuEffects(self.menu, app.header, app._palette)
 
         self._station_group: QActionGroup | None = None
         self._station_actions: list = []
@@ -174,6 +176,7 @@ class TrayPresenter(Presenter):
         if app.current is not None:
             app.header.set_station(app.current.name)
             app.header.set_title(app.current_title)
+        self._menu_effects.refresh(app._palette)
 
     def _add_settings_quit(self) -> None:
         app = self.app
@@ -210,7 +213,7 @@ class TrayPresenter(Presenter):
         self.tray.showMessage(title, message, _MSG.get(level, _MSG["info"]))
 
     def apply_theme(self) -> None:
-        self.menu.setStyleSheet(theme.menu_qss(self.app._palette))
+        self._menu_effects.refresh(self.app._palette)
 
     def update_sleep_label(self) -> None:
         try:
@@ -222,6 +225,8 @@ class TrayPresenter(Presenter):
             pass  # menu was rebuilt underneath us; the next build refreshes it
 
     def shutdown(self) -> None:
+        self._menu_effects.close()
+        self.menu.hide()
         self.tray.hide()
 
 

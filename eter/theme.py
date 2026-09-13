@@ -49,10 +49,10 @@ def current() -> Palette:
         return LIGHT
 
 
-def menu_qss(p: Palette) -> str:
+def menu_qss(p: Palette, *, glass: bool = False) -> str:
     return f"""
     QMenu {{
-        background: {p.bg};
+        background: {'transparent' if glass else p.bg};
         border: 1px solid {p.sep};
         border-radius: 12px;
         padding: 6px;
