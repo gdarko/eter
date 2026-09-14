@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication
 
 ACCENT = "#E8543F"
@@ -50,10 +51,18 @@ def current() -> Palette:
 
 
 def menu_qss(p: Palette, *, glass: bool = False) -> str:
+    border = separator = p.sep
+    if glass:
+        # Blend the outlines with the native material instead of painting a
+        # fixed opaque stripe. Foreground tint keeps both OS themes legible.
+        c = QColor(p.text)
+        rgb = f"{c.red()}, {c.green()}, {c.blue()}"
+        border = f"rgba({rgb}, 40)"
+        separator = f"rgba({rgb}, 24)"
     return f"""
     QMenu {{
         background: {'transparent' if glass else p.bg};
-        border: 1px solid {p.sep};
+        border: 1px solid {border};
         border-radius: 12px;
         padding: 6px;
     }}
@@ -65,7 +74,7 @@ def menu_qss(p: Palette, *, glass: bool = False) -> str:
     }}
     QMenu::item:selected {{ background: {p.hover}; }}
     QMenu::item:disabled {{ color: {p.text2}; }}
-    QMenu::separator {{ height: 1px; background: {p.sep}; margin: 6px 12px; }}
+    QMenu::separator {{ height: 1px; background: {separator}; margin: 6px 12px; }}
     QMenu::right-arrow {{ width: 10px; height: 10px; }}
     """
 
